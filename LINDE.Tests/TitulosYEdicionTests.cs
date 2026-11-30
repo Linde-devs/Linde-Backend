@@ -166,6 +166,16 @@ public class TitulosYEdicionTests
         Assert.True(TextoPdf.EsLegible(texto));
     }
 
+    [Fact]
+    public void TextoPdf_LeeUnPdfConAscii85YFlate()
+    {
+        // Generado con ReportLab, que guarda el contenido con /Filter [/ASCII85Decode /FlateDecode].
+        var ruta = Path.Combine(AppContext.BaseDirectory, "Archivos", "Documentos", "titulo_ascii85.pdf");
+        var texto = TextoPdf.Extraer(File.ReadAllBytes(ruta));
+        Assert.Contains("SPP-NAL-070190", texto);
+        Assert.True(TextoPdf.EsLegible(texto));
+    }
+
     private static Documento ConArchivo(AlmacenArchivosMemoria almacen, byte[] datos, string tipo) => new()
     {
         Tipo = TipoDocumento.TituloPropiedad, Numero = "SPP-NAL-070167", TitularCi = "7845123", SuperficieHa = 120,

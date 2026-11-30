@@ -19,7 +19,14 @@ Requisitos: SDK de .NET 10, PostgreSQL 19 con PostGIS 3.7 y la herramienta `dotn
    cd backend/LINDE.Api
    dotnet user-secrets set "ConnectionStrings:Linde" "Host=localhost;Port=5432;Database=linde;Username=postgres;Password=TU_CONTRASEÑA"
    ```
-3. Crea las tablas:
+3. Genera la clave que firma los tokens JWT y guárdala también en `dotnet user-secrets` (32 bytes aleatorios en Base64). En PowerShell, desde `backend/LINDE.Api`:
+   ```powershell
+   $bytes = New-Object byte[] 32
+   [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   dotnet user-secrets set "Jwt:Clave" ([Convert]::ToBase64String($bytes))
+   ```
+   Sin esta clave la API no arranca y avisa que falta `Jwt:Clave`.
+4. Crea las tablas:
    ```
    dotnet ef database update
    ```
@@ -34,7 +41,7 @@ cd backend
 dotnet run --project LINDE.Api
 ```
 
-La API queda en http://localhost:5080. En Rider, abre `backend/LINDE.sln` y ejecuta el perfil `http`.
+La API queda en http://localhost:5080 y Swagger en http://localhost:5080/swagger. En Rider, abre `backend/LINDE.sln` y ejecuta el perfil `http` o el `https` (https://localhost:7080, además de la dirección http que usan la web y la app móvil). Para el perfil `https`, confía una vez en el certificado de desarrollo con `dotnet dev-certs https --trust`.
 Para probarla, abre `LINDE.Api/LINDE.Api.http` y ejecuta las peticiones en orden: las primeras registran un productor e inician sesión con el administrador, y el token se usa en las demás.
 
 Pruebas automáticas (una o más por patrón, y las del sprint 2):
@@ -75,7 +82,10 @@ las carpetas sin cambiar el código. `LINDE.Api.csproj.DotSettings` le indica a 
 - `POST /api/auth/registro` (registro de productor) y `POST /api/auth/login` son públicos. El login devuelve un token JWT con el id, el nombre, el correo, el rol y, si es productor, su id de productor.
 - Todos los demás endpoints exigen el encabezado `Authorization: Bearer <token>`; sin él responden 401.
 - Las contraseñas se guardan con hash (`PasswordHasher` de ASP.NET Core), nunca en texto plano.
-- La clave que firma los tokens está en `appsettings.Development.json` (`Jwt:Clave`). Es solo para desarrollo: en producción se configura fuera del repositorio.
+- El token se firma con HS256 y lleva `sub`, `jti`, `iat`, `nbf` y `exp`. La API valida la firma, el algoritmo, el emisor, la audiencia y el vencimiento, sin margen de tiempo (`ClockSkew` cero). Dura 8 horas (`Jwt:MinutosExpiracion`), para que el productor no tenga que volver a iniciar sesión mientras trabaja en el campo.
+- La clave que firma los tokens (`Jwt:Clave`) no está en el repositorio: cada integrante la guarda con `dotnet user-secrets` (paso 3). En producción va en una variable de entorno.
+- La respuesta del login lleva `Cache-Control: no-store` para que el token no quede en cachés.
+- En Swagger, el botón **Authorize** recibe el token (sin escribir «Bearer»). Solo los endpoints que piden sesión aparecen con candado; login, registro y consulta pública quedan libres.
 
 Cuentas cargadas previamente (sección `CuentasIniciales` de `appsettings.Development.json`, se crean al arrancar):
 

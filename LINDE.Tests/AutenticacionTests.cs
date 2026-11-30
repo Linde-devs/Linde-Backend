@@ -10,7 +10,7 @@ namespace LINDE.Tests;
 
 public class AutenticacionTests
 {
-    private static readonly OpcionesJwt Opciones = new() { Clave = "clave-de-prueba-con-mas-de-32-caracteres-123" };
+    private static readonly OpcionesJwt Opciones = new() { Clave = "Y2xhdmUtZGUtcHJ1ZWJhLXBhcmEtdGVzdHMtTElOREUtMzJiIQ==" };
 
     private static (ServicioAutenticacion Servicio, RepositorioMemoria<Usuario> Usuarios) Crear()
     {
@@ -73,6 +73,8 @@ public class AutenticacionTests
         Assert.True(validacion.IsValid);
         Assert.Equal("Administrador", validacion.Claims[Claims.Rol]);
         Assert.Equal("admin@linde.bo", validacion.Claims[Claims.Correo]);
+        Assert.True(validacion.Claims.ContainsKey(JwtRegisteredClaimNames.Jti));
+        Assert.True(validacion.Claims.ContainsKey(JwtRegisteredClaimNames.Iat));
         Assert.Equal(RolUsuario.Administrador, respuesta.Usuario.Rol);
     }
 
@@ -91,5 +93,14 @@ public class AutenticacionTests
 
         Assert.Equal(2, usuarios.Listar().Count);
         Assert.Equal(RolUsuario.Administrador, servicio.IniciarSesion(new LoginDto("soporte@linde.bo", "Soporte-2026")).Usuario.Rol);
+    }
+
+    [Fact]
+    public void ClaveFirma_ExigeBase64DeAlMenos32Bytes()
+    {
+        Assert.Throws<InvalidOperationException>(() => new OpcionesJwt { Clave = "" }.ClaveFirma());
+        Assert.Throws<InvalidOperationException>(() => new OpcionesJwt { Clave = "texto que no es base64 !!" }.ClaveFirma());
+        Assert.Throws<InvalidOperationException>(() => new OpcionesJwt { Clave = Convert.ToBase64String(new byte[16]) }.ClaveFirma());
+        Assert.Equal(32, new OpcionesJwt { Clave = Convert.ToBase64String(new byte[32]) }.ClaveFirma().Key.Length);
     }
 }

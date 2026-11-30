@@ -23,7 +23,7 @@ public class RegistroYAccesoTests
 
         public ServicioProductores ServicioProductores()
         {
-            var opciones = Options.Create(new OpcionesJwt { Clave = "clave-de-prueba-con-mas-de-32-caracteres-123" });
+            var opciones = Options.Create(new OpcionesJwt { Clave = "Y2xhdmUtZGUtcHJ1ZWJhLXBhcmEtdGVzdHMtTElOREUtMzJiIQ==" });
             var cuentas = new ServicioAutenticacion(Usuarios, new PasswordHasher<Usuario>(), new GeneradorTokenJwt(opciones));
             return new ServicioProductores(Productores, Predios, Usuarios, cuentas);
         }
