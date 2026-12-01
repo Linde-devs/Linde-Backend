@@ -15,8 +15,9 @@ public class RepositorioEf<T>(LindeDbContext db) : IRepositorio<T> where T : cla
 
     public T? Obtener(int id) => Tabla.Find(id);
 
+    /// <summary>Sin ORDER BY, PostgreSQL devuelve las filas en cualquier orden (cambia al actualizar una fila): por defecto van por Id.</summary>
     public IReadOnlyList<T> Listar(Expression<Func<T, bool>>? filtro = null) =>
-        (filtro is null ? Tabla : Tabla.Where(filtro)).ToList();
+        (filtro is null ? Tabla : Tabla.Where(filtro)).OrderBy(e => e.Id).ToList();
 
     public T Agregar(T entidad)
     {

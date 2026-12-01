@@ -20,7 +20,7 @@ public partial class ServicioProductores(
     public const string MensajeDuplicado = "Productor ya registrado";
 
     public IReadOnlyList<ProductorVista> Listar() =>
-        productores.Listar().OrderBy(p => p.Apellido).ThenBy(p => p.Nombre).Select(Vista).ToList();
+        productores.Listar().OrderBy(p => p.Id).Select(Vista).ToList();
 
     public ProductorVista Obtener(int id) => Vista(Buscar(id));
 

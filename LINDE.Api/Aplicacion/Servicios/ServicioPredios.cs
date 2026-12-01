@@ -28,7 +28,7 @@ public class ServicioPredios(
     {
         var filtro = acceso.ProductorPropio ?? productorId;
         return predios.Listar(p => filtro == null || p.ProductorId == filtro)
-            .OrderByDescending(p => p.FechaRegistro)
+            .OrderBy(p => p.Id)
             .ToList();
     }
 

@@ -33,7 +33,7 @@ public class RepositorioMemoria<T> : IRepositorio<T> where T : class, IEntidad
     public IReadOnlyList<T> Listar(Expression<Func<T, bool>>? filtro = null)
     {
         var condicion = filtro?.Compile();
-        lock (_candado) return (condicion is null ? _datos : _datos.Where(condicion)).ToList();
+        lock (_candado) return (condicion is null ? _datos : _datos.Where(condicion)).OrderBy(e => e.Id).ToList();
     }
 
     public T Agregar(T entidad)
