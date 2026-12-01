@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using LINDE.Api.Autenticacion;
+using LINDE.Api.Datos;
 using LINDE.Api.Infraestructura;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,8 @@ var app = builder.Build();
 // CuentasIniciales: el administrador inicial.
 app.AplicarMigraciones();
 app.CrearCuentasIniciales();
+// Datos de ejemplo para demostraciones (solo en desarrollo, si DatosEjemplo:Cargar es true y todavía no están).
+await app.CargarDatosEjemploAsync();
 
 // Swagger: documentación y pruebas de la API en http://localhost:5080/swagger (solo en desarrollo).
 if (app.Environment.IsDevelopment())
