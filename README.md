@@ -151,6 +151,16 @@ Abstract Factory no se implementa: el documento de patrones creacionales lo deja
 
 ## Notas
 
+- **Datos de ejemplo (seeder):** en desarrollo, al arrancar se cargan datos para probar y hacer demostraciones (`Infraestructura/Datos/DatosEjemplo.cs`). Solo se cargan una vez: si ya existen, no se repiten. Son 4 productores (contraseña `Linde-2026` para todos) y 8 predios en Santa Cruz, con polígonos, títulos con archivo, documentos de la ABT e inspecciones. Los predios completos se envían a revisión y se generan sus expedientes. Todos los datos son ficticios.
+
+  | Correo | Productor | Predios |
+  |---|---|---|
+  | carlos.mendoza@linde.bo | Carlos Mendoza Vaca | Estancia El Paraíso (con historial del polígono), Lote Las Palmas |
+  | maria.suarez@linde.bo | María Fernanda Suárez Rojas | Agropecuaria San Miguel (con POP y Plan de Desmonte), Parcela Los Tajibos (título con otro número) |
+  | luis.rojas@linde.bo | Luis Alberto Rojas Ortiz | Granja Santa Rosa (punto GPS), Campo Nuevo Horizonte (polígono mayor que el título) |
+  | ana.gutierrez@linde.bo | Ana Lucía Gutiérrez Paz | Propiedad La Esperanza (falta el archivo del título), Chaco Don Pedro (sin polígono) |
+
+  Se desactiva con `"DatosEjemplo": { "Cargar": false }` en `appsettings.Development.json`; con `"EnviarARevision": false` se cargan sin enviarlos a revisión. Si hay capas del INRA o la ABT cargadas, se les agregan los títulos y autorizaciones de estos predios. El resultado de la capa de cobertura depende del proveedor (simulado o Earth Engine).
 - **Earth Engine:** por defecto se usa `CoberturaSimulada` (`"Cobertura:Proveedor": "Simulado"` en `appsettings.json`). El adaptador real (`EarthEngineAdapter`) llama a la API REST de Earth Engine con una cuenta de servicio: compara el mapa de bosque del JRC 2020 (`JRC/GFC2020/V3`) con la cobertura de árboles de Dynamic World de los últimos 180 días. Para activarlo:
   1. Guarda la llave JSON de la cuenta de servicio **fuera** de la carpeta del repositorio (por ejemplo `C:\Users\<usuario>\secretos\linde-gee.json`). Nunca la subas a GitHub ni la pegues en un chat.
   2. En `backend/LINDE.Api`: `dotnet user-secrets set "Cobertura:ArchivoCredenciales" "C:\Users\<usuario>\secretos\linde-gee.json"` y `dotnet user-secrets set "Cobertura:Proveedor" "EarthEngine"`.
